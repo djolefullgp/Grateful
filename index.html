@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>grateful</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow-x:hidden}
+body{
+  background:#F7F3EE;
+  color:#2C2018;
+  font-family:'Lato',sans-serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+  min-height:100dvh;
+}
+.brand{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:1.4rem;
+  color:#A0876E;
+  margin-top:clamp(18px,4vh,36px);
+  letter-spacing:0.02em;
+  user-select:none;
+}
+.main-area{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:960px;
+  padding:0 20px;
+  gap:0;
+}
+.filter-col{
+  display:none;
+  flex-direction:column;
+  gap:8px;
+  padding-right:36px;
+  min-width:120px;
+}
+.filter-pill{
+  font-family:'Lato',sans-serif;
+  font-size:0.82rem;
+  padding:6px 14px;
+  border-radius:20px;
+  border:1px solid #C4B5A5;
+  background:transparent;
+  color:#7C6B5A;
+  cursor:pointer;
+  transition:background 0.2s,color 0.2s;
+  white-space:nowrap;
+}
+.filter-pill.active{
+  background:#7C6B5A;
+  color:#F7F3EE;
+  border-color:#7C6B5A;
+}
+.center-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  flex:1;
+  max-width:520px;
+}
+/* --- REEL --- */
+.topic-window{
+  width:100%;
+  height:390px;
+  position:relative;
+  overflow:hidden;
+  margin-bottom:8px;
+}
+.reel-center-line{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:85%;
+  height:130px;
+  border-top:1px solid rgba(44,32,24,0.12);
+  border-bottom:1px solid rgba(44,32,24,0.12);
+  pointer-events:none;
+  z-index:2;
+}
+.reel-strip{
+  position:absolute;
+  width:100%;
+  left:0;
+  top:0;
+  will-change:transform;
+}
+.reel-item{
+  width:100%;
+  height:130px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-family:'Playfair Display',serif;
+  font-size:1.15rem;
+  line-height:1.2;
+  color:#2C2018;
+  padding:0 1.2rem;
+  user-select:none;
+}
+/* Settled state: after spin ends */
+.reel-strip.settled .reel-item{
+  opacity:0.3;
+  transform:scale(1);
+  transition:opacity 0.4s, transform 0.4s;
+}
+.reel-strip.settled .reel-item.landed{
+  opacity:1;
+  transform:scale(1.55);
+  transition:transform 0.5s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s;
+  z-index:5;
+  position:relative;
+  font-weight:700;
+}
+/* Spinning state: uniform look, no transitions */
+.reel-strip.spinning .reel-item{
+  opacity:1;
+  transform:scale(1);
+  transition:none;
+}
+.prompt-text{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:0.9rem;
+  color:#9C7A5A;
+  text-align:center;
+  min-height:2.6em;
+  padding:0 10px;
+  margin-bottom:clamp(12px,3vh,24px);
+  line-height:1.45;
+}
+.buttons{
+  display:flex;
+  gap:14px;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.btn-spin{
+  font-family:'Lato',sans-serif;
+  font-size:1rem;
+  font-weight:700;
+  padding:14px 44px;
+  border:none;
+  border-radius:30px;
+  background:#7C6B5A;
+  color:#F7F3EE;
+  cursor:pointer;
+  letter-spacing:0.04em;
+  transition:opacity 0.15s;
+}
+.btn-spin:active{opacity:0.8}
+.btn-timer{
+  font-family:'Lato',sans-serif;
+  font-size:0.95rem;
+  font-weight:400;
+  padding:12px 28px;
+  border:1.5px solid #C4B5A5;
+  border-radius:30px;
+  background:transparent;
+  color:#7C6B5A;
+  cursor:pointer;
+  min-width:130px;
+  transition:opacity 0.15s;
+}
+.btn-timer:active{opacity:0.8}
+.lever-col{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  padding-left:36px;
+  cursor:pointer;
+  user-select:none;
+}
+.lever-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  position:relative;
+}
+.lever-ball{
+  width:32px;height:32px;
+  border-radius:50%;
+  background:#7C6B5A;
+  transition:transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+  z-index:2;
+}
+.lever-stem{
+  width:4px;height:70px;
+  background:#B8A898;
+  margin-top:-2px;
+}
+.lever-base{
+  width:12px;height:12px;
+  border-radius:50%;
+  background:#C4B5A5;
+  margin-top:-2px;
+}
+.lever-label{
+  font-family:'Lato',sans-serif;
+  font-size:0.75rem;
+  color:#B8A898;
+  margin-top:10px;
+  text-align:center;
+  line-height:1.3;
+}
+.lever-arrow{
+  display:inline-block;
+  animation:bounce 1.2s infinite;
+}
+@keyframes bounce{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(5px)}
+}
+.lever-col.pulled .lever-ball{
+  transform:translateY(35px);
+}
+footer{
+  font-family:'Lato',sans-serif;
+  font-size:0.78rem;
+  color:#B8A898;
+  padding:20px 16px;
+  text-align:center;
+}
+footer a{color:#A0876E;text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media(min-width:768px){
+  .filter-col{display:flex}
+  .lever-col{display:flex}
+  .main-area{gap:0}
+}
+</style>
+</head>
+<body>
+
+<div class="brand">grateful</div>
+
+<div class="main-area">
+  <div class="filter-col" id="filters"></div>
+  <div class="center-col">
+    <div class="topic-window" id="topicWindow">
+      <div class="reel-center-line"></div>
+      <div class="reel-strip settled" id="reelStrip"></div>
+    </div>
+    <div class="prompt-text" id="promptText"></div>
+    <div class="buttons">
+      <button class="btn-spin" id="btnSpin" onclick="spin()">Spin</button>
+      <button class="btn-timer" id="btnTimer" onclick="toggleTimer()">Start Timer</button>
+    </div>
+  </div>
+  <div class="lever-col" id="leverCol" onclick="pullLever()">
+    <div class="lever-wrap" id="leverWrap">
+      <div class="lever-ball"></div>
+      <div class="lever-stem"></div>
+      <div class="lever-base"></div>
+    </div>
+    <div class="lever-label">pull lever<br><span class="lever-arrow">↓</span></div>
+  </div>
+</div>
+
+<footer>grateful · a free daily practice · <a href="#">join the manifestation challenge →</a></footer>
+
+<script>
+const TOPICS = {
+  people: [
+    {topic:"A Parent",prompt:"What did they give you that you only now understand?"},
+    {topic:"Your Best Friend",prompt:"What would your life look like without them?"},
+    {topic:"A Stranger Who Was Kind",prompt:"Describe the moment. How did it stay with you?"},
+    {topic:"Someone Who Challenged You",prompt:"What did they teach you about yourself?"},
+    {topic:"A Teacher or Mentor",prompt:"Which lesson do you still carry?"},
+    {topic:"Your Younger Self",prompt:"What would you tell them about where you are now?"},
+    {topic:"A Sibling",prompt:"What's the most beautiful thing they've shown you?"},
+    {topic:"Someone You've Forgiven",prompt:"How did letting go change you?"},
+    {topic:"Your Future Self",prompt:"What are they grateful to you for right now?"},
+    {topic:"A Grandparent",prompt:"What piece of them lives on in you?"},
+    {topic:"A Childhood Friend",prompt:"What did that friendship teach you about loyalty?"},
+    {topic:"A Neighbour",prompt:"What small thing did they do that mattered more than they knew?"},
+    {topic:"Your Partner",prompt:"What do they see in you that you struggle to see yourself?"},
+    {topic:"Someone Who Believed in You",prompt:"What did their belief make possible?"},
+    {topic:"A Coworker",prompt:"What did working alongside them teach you?"},
+    {topic:"A Doctor or Nurse",prompt:"Think of a time someone in medicine showed up for you."},
+    {topic:"A Coach",prompt:"What did they push out of you that you didn't know was there?"},
+    {topic:"Someone You've Never Met",prompt:"An author, artist, or leader who shaped how you think."},
+    {topic:"Your Mother",prompt:"What is the most important thing she ever gave you?"},
+    {topic:"Your Father",prompt:"What do you understand about him now that you didn't before?"},
+    {topic:"A Friend Who Tells You the Truth",prompt:"When did their honesty change your direction?"},
+    {topic:"Someone Who Made You Laugh",prompt:"Who brings out the most joy in you and why?"},
+    {topic:"A Person You Admire from Afar",prompt:"What quality in them do you want to grow in yourself?"},
+    {topic:"Someone Who Raised You",prompt:"What sacrifice of theirs do you only now recognise?"},
+    {topic:"A Friend You've Drifted From",prompt:"What do you still carry from that friendship?"},
+    {topic:"Someone Who Apologised to You",prompt:"What did their courage to say sorry mean to you?"},
+    {topic:"A Mentor You Never Thanked",prompt:"What would you say to them now?"},
+    {topic:"Your Community",prompt:"What does belonging to your people give you?"},
+    {topic:"A Therapist or Counsellor",prompt:"What shifted because someone finally listened?"},
+    {topic:"A Pet or Animal",prompt:"What has loving a creature taught you about yourself?"},
+    {topic:"Someone Who Cooked for You",prompt:"Food is love. Who showed up that way for you?"},
+    {topic:"A Person Who Forgave You",prompt:"What did their grace teach you about mercy?"},
+    {topic:"Your Child",prompt:"What have they shown you about life that you'd forgotten?"},
+    {topic:"A Friend Who Showed Up",prompt:"Describe the moment someone came through when it mattered."},
+    {topic:"An Unlikely Friend",prompt:"Someone you never expected to connect with — what happened?"},
+    {topic:"A Pen Pal or Long-Distance Friend",prompt:"What does that connection prove about closeness?"},
+    {topic:"Someone Who Inspired You Online",prompt:"A creator or stranger on the internet who genuinely changed something."},
+    {topic:"A Rival Who Made You Better",prompt:"Competition as a gift — describe yours."},
+    {topic:"Your Chosen Family",prompt:"The people who are family by love not blood. What do they give you?"},
+    {topic:"Someone Who Saw Your Potential",prompt:"Before you saw it yourself — who saw you?"},
+    {topic:"A Person Who Kept a Secret",prompt:"Someone trustworthy. What does that loyalty mean to you?"},
+    {topic:"A Stranger on a Hard Day",prompt:"A small kindness from someone you'll never see again."},
+    {topic:"Someone You've Outgrown",prompt:"What did they teach you in the season they were in your life?"},
+    {topic:"A Role Model",prompt:"Who showed you how to live before you knew what that meant?"},
+    {topic:"Someone Who Shared Their Story",prompt:"Vulnerability you witnessed that made you feel less alone."},
+    {topic:"A Collaborator",prompt:"What is it like to make something with another person?"},
+    {topic:"Your Ancestors",prompt:"What did people you never met give you by simply surviving?"},
+    {topic:"A First Friend",prompt:"Your very first memory of friendship. What was it like?"},
+    {topic:"Someone Who Prayed for You",prompt:"Whether or not you share their faith — someone held you in their heart."},
+    {topic:"A Person Who Changed Your Mind",prompt:"Someone who moved you from one belief to another. What was the gift?"}
+  ],
+  body: [
+    {topic:"Your Hands",prompt:"Everything they've built, held, created, and comforted."},
+    {topic:"Your Breath",prompt:"It's been with you every moment since you were born."},
+    {topic:"Your Eyes",prompt:"Every sunrise, face, and page they've let you see."},
+    {topic:"Your Ability to Move",prompt:"What would you miss most if it was gone tomorrow?"},
+    {topic:"A Time You Healed",prompt:"What did your body prove to you about its resilience?"},
+    {topic:"Your Voice",prompt:"When has it been most powerful?"},
+    {topic:"Sleep",prompt:"The quiet restoration we take for granted every night."},
+    {topic:"A Scar",prompt:"What story does it carry? What survived to tell it?"},
+    {topic:"Your Senses",prompt:"Pick one. Describe a moment it made life extraordinary."},
+    {topic:"Your Heartbeat",prompt:"It has never stopped. Not once. What does that mean to you?"},
+    {topic:"Your Legs",prompt:"Every place they've carried you. Every step that mattered."},
+    {topic:"Your Brain",prompt:"The ideas it has had, the problems it has solved, the dreams it has made."},
+    {topic:"Your Immune System",prompt:"Silent, tireless, fighting for you every day without being asked."},
+    {topic:"Your Skin",prompt:"The boundary between you and the world. What has it held?"},
+    {topic:"Your Laughter",prompt:"When did it save you? When did it connect you to someone?"},
+    {topic:"Your Tears",prompt:"They mean you feel. When was crying a gift?"},
+    {topic:"Your Appetite",prompt:"Hunger and satisfaction — the simple pleasure of needing and receiving."},
+    {topic:"Your Memory",prompt:"A memory your body holds that your mind struggles to describe."},
+    {topic:"Your Arms",prompt:"What have they held that mattered?"},
+    {topic:"A Part of Your Body You've Made Peace With",prompt:"The journey from resistance to acceptance."},
+    {topic:"Your Ears",prompt:"Music, voices, silence — what has hearing given you?"},
+    {topic:"Your Nose",prompt:"A smell that takes you somewhere immediately. Describe it."},
+    {topic:"Your Nervous System",prompt:"The incredible complexity of simply feeling safe."},
+    {topic:"Waking Up",prompt:"The simple miracle of opening your eyes to another day."},
+    {topic:"Physical Strength",prompt:"A moment your body surprised you with what it could do."},
+    {topic:"Rest",prompt:"Permission to stop. What does your body feel like when it finally rests?"},
+    {topic:"Your Feet",prompt:"Every road, floor, and field they've touched."},
+    {topic:"Your Spine",prompt:"What holds you upright. Literally and perhaps metaphorically."},
+    {topic:"Your Taste",prompt:"A flavour that makes you feel fully alive."},
+    {topic:"A Body Part You Ignored Until It Hurt",prompt:"What did pain teach you about gratitude?"},
+    {topic:"Your Lungs",prompt:"Every breath in every room in every year of your life."},
+    {topic:"Flexibility",prompt:"Physical or mental — the gift of being able to bend without breaking."},
+    {topic:"Your Face",prompt:"The one the world recognises as you. What do you love about it?"},
+    {topic:"Coordination",prompt:"The quiet miracle of moving through the world without thinking about how."},
+    {topic:"Your Blood",prompt:"Warm, moving, carrying everything you need to live."},
+    {topic:"Pain as a Teacher",prompt:"A time physical discomfort showed you something important."},
+    {topic:"Endurance",prompt:"A moment you kept going when you didn't think you could."},
+    {topic:"Your Smile",prompt:"What does it give to other people? When does it surprise you?"},
+    {topic:"Touch",prompt:"Being held, a hand on your back, a hug that arrived at exactly the right time."},
+    {topic:"Your Body After Illness",prompt:"Coming back to yourself. What felt different on the other side?"},
+    {topic:"Energy",prompt:"A day you felt fully alive in your body. What was different?"},
+    {topic:"Your Hormones",prompt:"The chemistry that shapes your mood, your love, your drive."},
+    {topic:"Digestion",prompt:"The quiet, reliable work of turning nourishment into life."},
+    {topic:"Your Posture",prompt:"How you hold yourself in the world. What does it say about you?"},
+    {topic:"A Body Part That Works Without You Asking",prompt:"What runs beneath your awareness, keeping you alive?"},
+    {topic:"Physical Pleasure",prompt:"Something that feels genuinely good in your body. Describe it."},
+    {topic:"Your Temperature",prompt:"Warmth after cold. Cool after heat. The pleasure of contrast."},
+    {topic:"Healing After Exercise",prompt:"The soreness that means you tried. The rest that lets you grow."},
+    {topic:"Your Jaw",prompt:"Every word you've spoken. Every meal you've eaten."},
+    {topic:"The Body You Have Right Now",prompt:"Not the one you want. Not the one you had. This one. Today."}
+  ],
+  experiences: [
+    {topic:"A Trip That Changed You",prompt:"What did it open in you that hadn't been open before?"},
+    {topic:"A Difficult Period You Survived",prompt:"Who are you on the other side of it?"},
+    {topic:"Your Happiest Memory",prompt:"Describe it like you're living it right now."},
+    {topic:"A Meal That Moved You",prompt:"Food carries love. Where did this one come from?"},
+    {topic:"A Conversation You'll Never Forget",prompt:"What made it so rare?"},
+    {topic:"Something You Almost Missed",prompt:"What would have been lost if you hadn't shown up?"},
+    {topic:"A Moment of Pure Joy",prompt:"Describe it in sensory detail — what did you feel, smell, hear?"},
+    {topic:"A Failure That Grew You",prompt:"What did losing teach you that winning couldn't?"},
+    {topic:"A Laugh That Made You Cry",prompt:"What was it about that moment?"},
+    {topic:"A Sunrise or Sunset",prompt:"Pick one you still remember. What were you feeling that day?"},
+    {topic:"A Performance That Moved You",prompt:"Music, theatre, sport — something you watched that made you feel everything."},
+    {topic:"A Swim in the Ocean",prompt:"Or a lake, or a river. The feeling of water and openness."},
+    {topic:"A Road Trip",prompt:"The conversation, the music, the nowhere-in-particular."},
+    {topic:"A Festival or Celebration",prompt:"Being in a crowd that's purely happy. What was it?"},
+    {topic:"A First Time",prompt:"First job, first love, first flight — a first that shaped you."},
+    {topic:"A Goodbye That Mattered",prompt:"What did it teach you about what the relationship meant?"},
+    {topic:"A Moment of Silence",prompt:"A quiet so full it felt like something."},
+    {topic:"Getting Lost",prompt:"Literally or metaphorically — and what you found when you were."},
+    {topic:"A Book That Changed You",prompt:"What did it move inside you that hasn't moved back?"},
+    {topic:"A Night You'll Never Forget",prompt:"Something about the dark makes some memories permanent."},
+    {topic:"A Long Walk",prompt:"Somewhere, on some day — walking as thinking, as healing, as arriving."},
+    {topic:"A Creative Moment",prompt:"When you made something — and it was good. Describe the feeling."},
+    {topic:"An Unexpected Kindness",prompt:"Something you didn't ask for that arrived exactly when you needed it."},
+    {topic:"A Childhood Adventure",prompt:"Something that felt enormous then. What made it magic?"},
+    {topic:"A Concert or Live Show",prompt:"The particular electricity of being in a room where something is happening."},
+    {topic:"A Moment in Nature",prompt:"When the world felt so beautiful it was almost painful."},
+    {topic:"An Accomplishment",prompt:"Something you did that you're quietly proud of. What did it take?"},
+    {topic:"A Day Off",prompt:"A perfect unplanned day. Where were you? What happened?"},
+    {topic:"A Hard Conversation That Needed to Happen",prompt:"What came out the other side?"},
+    {topic:"A Moment of Unexpected Beauty",prompt:"Something ordinary that suddenly struck you as extraordinary."},
+    {topic:"A Dream That Stayed With You",prompt:"A dream so vivid or meaningful you still think about it."},
+    {topic:"A Phone Call That Changed Everything",prompt:"News that shifted your world. Even good news can be overwhelming."},
+    {topic:"A Dance",prompt:"Moving your body without thinking. When was the last time you felt that free?"},
+    {topic:"A Meal Cooked Slowly",prompt:"Time and attention turned into food. Who made it and why did it matter?"},
+    {topic:"A Moment You Were Completely Present",prompt:"No phone, no past, no future — just right there."},
+    {topic:"A Time Someone Surprised You",prompt:"When someone showed up differently than you expected."},
+    {topic:"An Embarrassing Moment You Can Now Laugh At",prompt:"Distance turns pain into stories. Tell one."},
+    {topic:"A Storm",prompt:"Rain, thunder, lightning — or the metaphorical kind. What came after?"},
+    {topic:"A Holiday That Mattered",prompt:"Not for the destination but for what happened inside it."},
+    {topic:"A Moment You Chose Yourself",prompt:"When you finally put your own needs first. What happened?"},
+    {topic:"A Graduation or Milestone",prompt:"Something you finished. The feeling of completion."},
+    {topic:"A Meditation or Quiet Practice",prompt:"A moment you went inside and found something there."},
+    {topic:"An Act of Courage",prompt:"A time you did the scared thing anyway."},
+    {topic:"A Long Hug",prompt:"The ones that go on long enough to actually land."},
+    {topic:"A Lazy Morning",prompt:"No alarm. No plans. The luxury of slow."},
+    {topic:"A Sporting Moment",prompt:"Playing or watching — when sport made you feel something deep."},
+    {topic:"A Time You Changed Your Mind",prompt:"And were brave enough to say so out loud."},
+    {topic:"A Moment of Pure Luck",prompt:"Right place, right time — and what it made possible."},
+    {topic:"A Handwritten Letter",prompt:"Sending or receiving one. The weight of words chosen carefully."},
+    {topic:"A Moment the World Felt Small and Safe",prompt:"Contained. Warm. Enough."}
+  ],
+  simple: [
+    {topic:"Morning Coffee or Tea",prompt:"The ritual. The warmth. The pause before the day begins."},
+    {topic:"Sunlight",prompt:"How many mornings has it shown up for you without being asked?"},
+    {topic:"Music",prompt:"Name a song that has held you through something."},
+    {topic:"A Book",prompt:"Which one changed how you see the world?"},
+    {topic:"Silence",prompt:"When did quiet become a gift rather than something to fill?"},
+    {topic:"Rain",prompt:"Something about it makes everything feel softer. Why?"},
+    {topic:"Clean Water",prompt:"The miracle we forget every single day."},
+    {topic:"Comfortable Clothes",prompt:"The small luxury of feeling at home in your skin."},
+    {topic:"A Good Night's Sleep",prompt:"What does waking up rested make possible?"},
+    {topic:"Your Favourite Food",prompt:"Who made it first? What does it taste like when it's exactly right?"},
+    {topic:"A Hot Shower",prompt:"The daily reset. The place where ideas appear."},
+    {topic:"Fresh Air",prompt:"Step outside and breathe. What does it feel like?"},
+    {topic:"A Candle",prompt:"Light and warmth chosen, not required. What does it change in a room?"},
+    {topic:"Flowers",prompt:"Something alive and beautiful that asks nothing of you."},
+    {topic:"A Playlist",prompt:"Music curated for a feeling. What feeling and why?"},
+    {topic:"The Smell of Rain",prompt:"Petrichor — one of the best smells in the world. What does it do to you?"},
+    {topic:"Stretching",prompt:"The small act of taking up space and releasing what you've held."},
+    {topic:"A Favourite Mug",prompt:"The one you always reach for. What does it represent?"},
+    {topic:"A Warm Meal",prompt:"Simple food that's exactly what you needed."},
+    {topic:"A Walk Around the Block",prompt:"The most underrated thing you can do for yourself."},
+    {topic:"Birdsong",prompt:"Background to your whole life. When did you last actually listen?"},
+    {topic:"A Podcast or Radio Show",prompt:"A voice that accompanies you. What do they give you?"},
+    {topic:"Clean Sheets",prompt:"Getting into a freshly made bed. One of life's quiet luxuries."},
+    {topic:"Laughter at Nothing",prompt:"When something is so funny it catches you completely off guard."},
+    {topic:"A Saturday Morning",prompt:"Time that belongs to you. What do you do with it?"},
+    {topic:"The Internet",prompt:"For all its problems — the miracle of everything being available."},
+    {topic:"Indoor Heating or Cooling",prompt:"Comfort we forget is extraordinary until it's gone."},
+    {topic:"A Library",prompt:"Free access to every idea humans have ever had."},
+    {topic:"Photographs",prompt:"Time captured. A moment made permanent."},
+    {topic:"Colour",prompt:"Red doors, green parks, golden light — what colour stops you?"},
+    {topic:"Maps",prompt:"The ability to know where you are and how to get somewhere else."},
+    {topic:"Weekends",prompt:"The structure of rest built into the week."},
+    {topic:"A Scented Candle or Perfume",prompt:"Smell is the most powerful sense for memory. What does yours carry?"},
+    {topic:"Electricity",prompt:"The infrastructure of everything you love, humming in the walls."},
+    {topic:"A Good Pen",prompt:"Writing by hand. The tactile pleasure of making marks."},
+    {topic:"Sunshine Through a Window",prompt:"Warmth without going outside. A small luxury."},
+    {topic:"Public Transport",prompt:"Being carried somewhere without having to do anything."},
+    {topic:"Pocket Money or Spare Change",prompt:"The freedom of a little something extra."},
+    {topic:"A Favourite Jumper",prompt:"The one you always come back to. What does it feel like?"},
+    {topic:"Ice Cream",prompt:"The universal symbol of a small treat deserved."},
+    {topic:"Fridays",prompt:"The anticipation of a beginning. What does Friday feel like?"},
+    {topic:"A View",prompt:"Looking out at something bigger than yourself."},
+    {topic:"Grocery Shops",prompt:"Abundance in rows. The ability to choose what you eat."},
+    {topic:"A Nap",prompt:"Permission in the middle of the day. What does it restore?"},
+    {topic:"Stars at Night",prompt:"On a clear night when you can actually see them — what happens?"},
+    {topic:"The Sound of the Sea",prompt:"Waves. The oldest sound on earth. What does it do to your mind?"},
+    {topic:"Seasons Changing",prompt:"The moment you first feel autumn, spring, summer, or winter arrive."},
+    {topic:"A Sunset",prompt:"The sky performing for everyone for free."},
+    {topic:"Bread",prompt:"Fresh, warm, simple. One of humanity's oldest comforts."},
+    {topic:"A Warm Bath",prompt:"Surrender. The body finally unclenching."}
+  ],
+  growth: [
+    {topic:"A Habit You Built",prompt:"How did showing up every day change who you are?"},
+    {topic:"A Fear You Faced",prompt:"What did courage feel like in that moment?"},
+    {topic:"Something You Learned This Year",prompt:"How does the world look different now?"},
+    {topic:"A Boundary You Set",prompt:"What did it protect? What did it cost?"},
+    {topic:"Your Resilience",prompt:"Name a time you surprised yourself by not breaking."},
+    {topic:"A Decision You're Proud Of",prompt:"What made it hard? Why was it right?"},
+    {topic:"Your Curiosity",prompt:"What have you followed lately that led somewhere unexpected?"},
+    {topic:"How Far You've Come",prompt:"Compare today to one year ago. What changed?"},
+    {topic:"A Problem You Solved",prompt:"What did it prove about your ability to figure things out?"},
+    {topic:"A Skill You've Developed",prompt:"Something you can do now that you couldn't before. How did you get there?"},
+    {topic:"Asking for Help",prompt:"A time you admitted you needed someone. What did it take?"},
+    {topic:"Saying No",prompt:"A time you declined something and felt the rightness of it afterward."},
+    {topic:"Starting Over",prompt:"A reset — chosen or forced. What became possible because of it?"},
+    {topic:"A Mistake You Learned From",prompt:"Not the failure — the lesson. What do you know now?"},
+    {topic:"Patience",prompt:"A time you waited when you wanted to rush. What did slowness give you?"},
+    {topic:"A Difficult Conversation You Initiated",prompt:"You went first. What happened when you did?"},
+    {topic:"Letting Go of Something",prompt:"An idea, a grudge, a version of yourself. What was life like after?"},
+    {topic:"Your Work Ethic",prompt:"A time your commitment to something showed you who you are."},
+    {topic:"Self-Compassion",prompt:"A moment you were kind to yourself instead of critical. How did it feel?"},
+    {topic:"A Time You Chose Growth Over Comfort",prompt:"The harder path that turned out to be the right one."},
+    {topic:"Reading or Learning",prompt:"How investing in your mind has paid off in ways you didn't expect."},
+    {topic:"Emotional Intelligence",prompt:"A moment you understood someone else's feelings before your own."},
+    {topic:"Discipline",prompt:"Doing the thing when you didn't feel like it. What resulted?"},
+    {topic:"A Belief You Outgrew",prompt:"Something you used to think was true. What replaced it?"},
+    {topic:"Your Ambition",prompt:"The drive that keeps you going. Where does it come from?"},
+    {topic:"Changing Your Mind",prompt:"Being wrong and admitting it — a sign of growth, not weakness."},
+    {topic:"A Mentor's Advice",prompt:"Something someone told you that you didn't understand until later."},
+    {topic:"Consistency",prompt:"Small actions compounded. What are you building one day at a time?"},
+    {topic:"Vulnerability",prompt:"A time you let someone see you fully. What did it cost? What did it give?"},
+    {topic:"Forgiveness",prompt:"Releasing what you were holding. The weight that lifted."},
+    {topic:"Gratitude as a Practice",prompt:"How the habit of noticing good things has changed what you see."},
+    {topic:"Financial Progress",prompt:"One step toward stability or freedom. What did it take?"},
+    {topic:"Getting Therapy or Support",prompt:"Asking for professional help. The courage that took and what it gave."},
+    {topic:"Your Voice Finding Strength",prompt:"A time you finally said what needed to be said."},
+    {topic:"Slowing Down",prompt:"Learning that rest is not laziness. When did you finally believe that?"},
+    {topic:"A New Perspective",prompt:"Something that completely changed how you saw a situation."},
+    {topic:"Leadership",prompt:"A time you stepped up. Even if only for yourself."},
+    {topic:"Being a Beginner",prompt:"Starting something with no skill and showing up anyway."},
+    {topic:"Trusting Yourself",prompt:"A decision you made from intuition that turned out to be right."},
+    {topic:"Community You Built",prompt:"People you gathered, not found. What drew them together?"},
+    {topic:"A Book That Shifted Something",prompt:"Not just enjoyment — genuine internal movement."},
+    {topic:"Your Standards Rising",prompt:"No longer settling for what you used to accept. How did that happen?"},
+    {topic:"Physical Progress",prompt:"Your body getting stronger, faster, more capable. What work made it so?"},
+    {topic:"Journaling or Reflection",prompt:"The practice of writing toward yourself. What has it uncovered?"},
+    {topic:"A Vision That Kept You Going",prompt:"The image of where you wanted to be that pulled you forward."},
+    {topic:"Integrity",prompt:"A time you did the right thing when no one was watching."},
+    {topic:"Your Network",prompt:"The people around you who make you better by proximity."},
+    {topic:"Finishing Something",prompt:"The underrated satisfaction of completion. What did you finish?"},
+    {topic:"Adapting",prompt:"A time things changed and you changed with them."},
+    {topic:"Your Unique Path",prompt:"Not the expected one. The one that turned out to be yours."}
+  ],
+  places: [
+    {topic:"Where You Grew Up",prompt:"What shaped you there that you still carry?"},
+    {topic:"A Place That Felt Like Home",prompt:"Not necessarily where you lived. What made it feel that way?"},
+    {topic:"A Place in Nature",prompt:"Where do you feel most like yourself?"},
+    {topic:"Your Current Home",prompt:"What do you love about the space you live in right now?"},
+    {topic:"A City That Surprised You",prompt:"You arrived expecting one thing and found another."},
+    {topic:"A Place You Return to in Memory",prompt:"Where do you go when you need to feel safe?"},
+    {topic:"Somewhere You Haven't Been Yet",prompt:"Gratitude for adventures still ahead."},
+    {topic:"A Beach",prompt:"Sand, horizon, openness. What does the sea do to your mind?"},
+    {topic:"A Mountain",prompt:"Altitude changes perspective. What did height give you?"},
+    {topic:"A Forest",prompt:"Trees older than everything you know. What does that feel like?"},
+    {topic:"A Favourite Café",prompt:"A third place that isn't home and isn't work. What makes it yours?"},
+    {topic:"A Park",prompt:"Public space, green and open. What does it give the city?"},
+    {topic:"A Library You Love",prompt:"The particular quiet of a room full of thinking."},
+    {topic:"A Market",prompt:"Colour, smell, noise, abundance. Which one do you remember?"},
+    {topic:"A Hospital Room",prompt:"Either arriving or leaving. The weight of those rooms."},
+    {topic:"A School You Attended",prompt:"What did walking those corridors give you that you didn't expect?"},
+    {topic:"A Place of Worship",prompt:"Yours or someone else's — where people gather to mean something."},
+    {topic:"A Road You Know by Heart",prompt:"A route so familiar your body drives it. What does it hold?"},
+    {topic:"A Balcony or Rooftop",prompt:"Height and openness and the city below or the sky above."},
+    {topic:"Your Childhood Bedroom",prompt:"The first space that was yours. What was in it?"},
+    {topic:"A Country You've Visited",prompt:"A place that showed you how else life could be lived."},
+    {topic:"A Friend's Home",prompt:"A house that always felt like a refuge. What made it that?"},
+    {topic:"A Sports Ground or Stadium",prompt:"A place designed for collective feeling."},
+    {topic:"A Garden",prompt:"Growing things. Patience made visible."},
+    {topic:"A River",prompt:"Moving water, direction, persistence. What does it remind you of?"},
+    {topic:"A Desert",prompt:"Emptiness as beauty. Silence as gift."},
+    {topic:"The Town or Village You Come From",prompt:"Smaller than where you are now. What does it still give you?"},
+    {topic:"A Place You Felt Lonely",prompt:"And what the loneliness, in the end, gave you."},
+    {topic:"An Airport",prompt:"The possibility of movement. Every departure is a beginning."},
+    {topic:"A Train Journey",prompt:"Moving through landscape. The particular thinking that trains allow."},
+    {topic:"A Museum or Gallery",prompt:"Other people's creativity preserved. What have you seen that stayed?"},
+    {topic:"A Hotel Room",prompt:"The strange comfort of a temporary home. Arrival and anonymity."},
+    {topic:"A Kitchen",prompt:"Where nourishment is made. What happens in yours?"},
+    {topic:"A Specific Bench",prompt:"A seat somewhere that holds memory. Where is yours?"},
+    {topic:"A Theatre or Cinema",prompt:"A room designed for collective imagination."},
+    {topic:"A Swimming Pool",prompt:"Water and lanes and the particular freedom of moving through it."},
+    {topic:"A Harbour",prompt:"Boats and water and the edge of land. Departure and return."},
+    {topic:"A Place You Found by Accident",prompt:"You weren't looking. You arrived anyway."},
+    {topic:"Your Favourite Walk",prompt:"A route that works on you every time. Describe it."},
+    {topic:"A Neighbourhood You Love",prompt:"What makes a collection of streets feel like somewhere?"},
+    {topic:"A Place You Healed",prompt:"Somewhere that was part of you recovering — from what, and how?"},
+    {topic:"A Concert Venue",prompt:"The acoustics, the crowd, the dark before it starts."},
+    {topic:"A Place You've Said Goodbye To",prompt:"Somewhere you can't return to. What do you carry from it?"},
+    {topic:"The Sky",prompt:"Always above you. Always different. When did you last really look?"},
+    {topic:"A Window You Love",prompt:"The view from somewhere particular. What does it show you?"},
+    {topic:"A Place That Smells Like Somewhere Else",prompt:"Sense memory — when a smell transports you."},
+    {topic:"A Treehouse or Secret Spot",prompt:"A place that was yours as a child. What did it protect?"},
+    {topic:"A Place You Worked Hard",prompt:"A studio, office, kitchen — somewhere effort became something."},
+    {topic:"Somewhere You Watched the Stars",prompt:"Away from city light. The sky as it actually is."},
+    {topic:"A Border You Crossed",prompt:"The moment of entering somewhere new. What changed?"}
+  ]
+};
+
+const CATEGORY_LABELS = {
+  all:'all',people:'people',body:'body',experiences:'experiences',
+  simple:'simple things',growth:'growth',places:'places'
+};
+
+let activeCategory = 'all';
+let allTopics = [];
+let filteredTopics = [];
+let currentIndex = 0;
+let spinning = false;
+let audioCtx = null;
+let timerInterval = null;
+let timerSeconds = 60;
+let timerRunning = false;
+
+function getAllTopics(){
+  const t = [];
+  for(const cat of Object.keys(TOPICS)){
+    for(const item of TOPICS[cat]) t.push({...item, category:cat});
+  }
+  return t;
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function filterTopics(){
+  if(activeCategory==='all') filteredTopics=shuffle(allTopics);
+  else filteredTopics=shuffle(allTopics.filter(t=>t.category===activeCategory));
+  currentIndex=0;
+}
+
+function getItem(idx){
+  const len=filteredTopics.length;
+  return filteredTopics[((idx%len)+len)%len];
+}
+
+function buildFilters(){
+  const el=document.getElementById('filters');
+  el.innerHTML='';
+  for(const key of Object.keys(CATEGORY_LABELS)){
+    const btn=document.createElement('button');
+    btn.className='filter-pill'+(key===activeCategory?' active':'');
+    btn.textContent=CATEGORY_LABELS[key];
+    btn.onclick=()=>{
+      if(spinning)return;
+      activeCategory=key;
+      filterTopics();
+      buildFilters();
+      renderReel();
+      updatePrompt();
+    };
+    el.appendChild(btn);
+  }
+}
+
+const ITEM_H = 130;
+
+function renderReel(){
+  const strip=document.getElementById('reelStrip');
+  strip.className='reel-strip settled';
+  strip.innerHTML='';
+  for(let offset=-1;offset<=1;offset++){
+    const item=getItem(currentIndex+offset);
+    const div=document.createElement('div');
+    div.className='reel-item'+(offset===0?' landed':'');
+    div.textContent=item.topic;
+    strip.appendChild(div);
+  }
+  strip.style.transform='translateY(0px)';
+}
+
+function updatePrompt(){
+  document.getElementById('promptText').textContent=getItem(currentIndex).prompt;
+}
+
+function getAudioCtx(){
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTock(vol){
+  try{
+    const ctx=getAudioCtx();
+    const t=ctx.currentTime;
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    const f=ctx.createBiquadFilter();
+    o.connect(f);f.connect(g);g.connect(ctx.destination);
+    f.type='lowpass';f.frequency.value=250;f.Q.value=0.5;
+    o.type='sine';
+    o.frequency.setValueAtTime(185,t);
+    o.frequency.exponentialRampToValueAtTime(70,t+0.022);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.038);
+    o.start(t);o.stop(t+0.04);
+  }catch(e){}
+}
+
+function playChime(){
+  try{
+    const ctx=getAudioCtx();
+    const notes=[523.25,659.25,783.99];
+    notes.forEach((freq,i)=>{
+      const t=ctx.currentTime+i*0.13;
+      const o=ctx.createOscillator();
+      const g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.type='sine';
+      o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(0.18,t);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.5);
+      o.start(t);o.stop(t+0.55);
+    });
+  }catch(e){}
+}
+
+function playLeverSound(){
+  try{
+    const ctx=getAudioCtx();
+    const t=ctx.currentTime;
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type='sawtooth';
+    o.frequency.setValueAtTime(160,t);
+    o.frequency.exponentialRampToValueAtTime(55,t+0.2);
+    g.gain.setValueAtTime(0.12,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.25);
+    o.start(t);o.stop(t+0.28);
+    const o2=ctx.createOscillator();
+    const g2=ctx.createGain();
+    o2.connect(g2);g2.connect(ctx.destination);
+    o2.type='sine';
+    o2.frequency.setValueAtTime(45,t+0.18);
+    g2.gain.setValueAtTime(0.15,t+0.18);
+    g2.gain.exponentialRampToValueAtTime(0.001,t+0.32);
+    o2.start(t+0.18);o2.stop(t+0.35);
+  }catch(e){}
+}
+
+function easeOutCubic(t){return 1-Math.pow(1-t,3)}
+
+function spin(){
+  if(spinning)return;
+  spinning=true;
+
+  const DURATION=2000;
+  const itemsToTravel=14+Math.floor(Math.random()*8);
+  const totalPixels=itemsToTravel*ITEM_H;
+
+  const strip=document.getElementById('reelStrip');
+  const startIndex=currentIndex;
+  const targetIndex=startIndex+itemsToTravel;
+
+  /* Build strip: 1 above current + current + items to travel + 1 extra below */
+  const allItems=[];
+  for(let i=-1;i<=itemsToTravel+1;i++){
+    allItems.push(getItem(startIndex+i));
+  }
+
+  strip.innerHTML='';
+  strip.className='reel-strip spinning';
+  for(let i=0;i<allItems.length;i++){
+    const div=document.createElement('div');
+    div.className='reel-item';
+    div.textContent=allItems[i].topic;
+    strip.appendChild(div);
+  }
+
+  strip.style.transform='translateY(0px)';
+  document.getElementById('promptText').textContent='';
+
+  let lastItemCrossed=0;
+  let startTime=null;
+
+  function tick(now){
+    if(!startTime) startTime=now;
+    const elapsed=now-startTime;
+    const t=Math.min(elapsed/DURATION,1);
+    const eased=easeOutCubic(t);
+    const px=eased*totalPixels;
+
+    strip.style.transform='translateY('+(-px)+'px)';
+
+    /* Tock on each item boundary crossing */
+    const itemsCrossed=Math.floor(px/ITEM_H);
+    if(itemsCrossed>lastItemCrossed){
+      const vol=0.30-(eased*0.25);
+      playTock(Math.max(vol,0.05));
+      lastItemCrossed=itemsCrossed;
+    }
+
+    if(t<1){
+      requestAnimationFrame(tick);
+    }else{
+      /* Snap exactly to target */
+      strip.style.transform='translateY('+(-totalPixels)+'px)';
+      currentIndex=targetIndex%filteredTopics.length;
+      if(currentIndex<0) currentIndex+=filteredTopics.length;
+
+      setTimeout(()=>{
+        renderReel();
+        updatePrompt();
+        playChime();
+        spinning=false;
+      },80);
+    }
+  }
+
+  requestAnimationFrame(tick);
+}
+
+function pullLever(){
+  if(spinning)return;
+  const col=document.getElementById('leverCol');
+  col.classList.add('pulled');
+  playLeverSound();
+  setTimeout(()=>{
+    col.classList.remove('pulled');
+    spin();
+  },250);
+}
+
+function toggleTimer(){
+  const btn=document.getElementById('btnTimer');
+  if(timerRunning){
+    clearInterval(timerInterval);
+    timerRunning=false;
+    timerSeconds=60;
+    btn.textContent='Start Timer';
+    return;
+  }
+  timerRunning=true;
+  timerSeconds=60;
+  btn.textContent='1:00';
+  timerInterval=setInterval(()=>{
+    timerSeconds--;
+    if(timerSeconds<=0){
+      clearInterval(timerInterval);
+      timerRunning=false;
+      btn.textContent='✓ Done';
+      playChime();
+      setTimeout(()=>{btn.textContent='Start Timer';timerSeconds=60;},3000);
+      return;
+    }
+    const m=Math.floor(timerSeconds/60);
+    const s=timerSeconds%60;
+    btn.textContent=m+':'+(s<10?'0':'')+s;
+  },1000);
+}
+
+allTopics=getAllTopics();
+filterTopics();
+buildFilters();
+renderReel();
+updatePrompt();
+</script>
+</body>
+</html>
